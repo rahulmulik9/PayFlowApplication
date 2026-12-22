@@ -2,6 +2,7 @@
   <configuration default="false" name="PayflowAppApplication" type="Application" factoryName="Application" nameIsGenerated="true">
     <option name="MAIN_CLASS_NAME" value="com.rahul.payflow.PayflowAppApplication" />
     <module name="payflow-app" />
+    <option name="VM_PARAMETERS" value="-Duser.timezone=UTC" />
     <extension name="coverage">
       <pattern>
         <option name="PATTERN" value="com.rahul.payflow.*" />

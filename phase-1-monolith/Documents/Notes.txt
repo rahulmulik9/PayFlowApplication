@@ -43,6 +43,23 @@ private Wallet fromWallet;            // sender
 Easy way to remember: ask, "Can this wallet be used in another transaction?" If yes, use @ManyToOne.
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
+Why is the relationship declared in Wallet, not in User?
+
+Relationship: one user → zero or one wallet (@OneToOne)
+
+java
+@OneToOne(fetch = FetchType.LAZY, optional = false)
+@JoinColumn(name = "user_id", nullable = false, unique = true)
+private User user;   // in Wallet
+
+Why user_id is in wallets
+
+A wallet can't exist without a user, but a user can exist without a wallet.
+When someone registers, you save the user first, then create the wallet with that user's ID.
+If wallet_id were in users, it would be empty until the wallet was created, or you'd have to create a wallet with no owner first.
+User stays free of money-related details.
+Supporting multiple wallets per user later is easier.
+
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------

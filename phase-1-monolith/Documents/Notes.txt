@@ -1,0 +1,13 @@
+Phase 1, Step 2: Entities
+1. What if?
+
+Rahul has ₹0.30 and pays ₹0.10 three times. His balance should be exactly ₹0. But if we store money as double, Java says he still has about 0.00000000000000003 left.
+
+That looks tiny, but with lakhs of transactions a day, the books stop matching and nobody can say why.
+
+2. Solution
+
+double stores most decimals only approximately. BigDecimal stores them exactly, like writing the number on paper.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+

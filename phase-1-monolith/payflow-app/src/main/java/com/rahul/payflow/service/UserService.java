@@ -1,0 +1,97 @@
+package com.rahul.payflow.service;
+
+import com.rahul.payflow.dto.RegisterRequest;
+import com.rahul.payflow.dto.RegisterResponse;
+import com.rahul.payflow.dto.UpdateUserRequest;
+import com.rahul.payflow.dto.UserResponse;
+import com.rahul.payflow.dto.WalletResponse;
+import com.rahul.payflow.entity.User;
+import com.rahul.payflow.entity.Wallet;
+import com.rahul.payflow.repository.UserRepository;
+import com.rahul.payflow.repository.WalletRepository;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.Locale;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final WalletRepository walletRepository;
+
+    // User and wallet are saved together, or not at all
+    @Transactional
+    public RegisterResponse register(RegisterRequest request) {
+        String email = normalizeEmail(request.email());
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalStateException("Email is already registered");
+        }
+
+        User user = userRepository.save(User.builder()
+                .fullName(request.fullName())
+                .email(email)
+                .password(request.password()) // plain text until BCrypt in Phase 2
+                .active(true)
+                .build());
+
+        Wallet wallet = walletRepository.save(Wallet.builder()
+                .user(user)
+                .balance(BigDecimal.ZERO)
+                .currency("INR")
+                .build());
+
+        return new RegisterResponse(UserResponse.from(user), WalletResponse.from(wallet));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse getUser(Long id) {
+        return UserResponse.from(findUser(id));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserResponse> getUsers(Pageable pageable) {
+        return userRepository.findAll(pageable).map(UserResponse::from);
+    }
+
+    @Transactional
+    public UserResponse updateUser(Long id, UpdateUserRequest request) {
+        User user = findUser(id);
+        String email = normalizeEmail(request.email());
+
+        if (!email.equals(user.getEmail()) && userRepository.existsByEmail(email)) {
+            throw new IllegalStateException("Email is already registered");
+        }
+
+        user.setFullName(request.fullName());
+        user.setEmail(email);
+        return UserResponse.from(user); // no save(): Hibernate saves the change at commit
+    }
+
+    @Transactional
+    public void deactivateUser(Long id) {
+        User user = findUser(id);
+        Wallet wallet = walletRepository.findByUserId(id)
+                .orElseThrow(() -> new EntityNotFoundException("Wallet not found for user " + id));
+
+        if (wallet.getBalance().signum() != 0) {
+            throw new IllegalStateException("Withdraw the balance before closing the account");
+        }
+        user.setActive(false);
+    }
+
+    private User findUser(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + id));
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+}

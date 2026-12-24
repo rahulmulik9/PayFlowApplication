@@ -61,6 +61,35 @@ User stays free of money-related details.
 Supporting multiple wallets per user later is easier.
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Step 7: two requests, one wallet
+1. What if?
+
+Rahul has ₹1000. At the same moment, he withdraws ₹500 on his phone and ₹300 on his laptop.
+
+The phone request reads the balance: ₹1000.
+The laptop request also reads ₹1000.
+The phone request saves 1000 − 500 = ₹500.
+The laptop request saves 1000 − 300 = ₹700.
+
+Rahul took out ₹800, so his balance should be ₹200. The database says ₹700, because the laptop request wiped out the phone's change. The bank lost ₹500, and nobody saw an error.
+
+@Transactional does not stop this. Each request is correct on its own, but the second one used an old balance.
+
+2. Solution
+
+Think of a bank passbook with a page number. You may write in it only if the page number is still the one you saw when you opened it.
+
+We give each wallet a number like this:
+
+Both requests read: balance ₹1000, number 0.
+The phone request saves first. The balance becomes ₹500 and the number becomes 1.
+The laptop request tries to save with number 0, but the wallet is now at 1. It is refused.
+
+The balance stays at ₹500, which is correct. The laptop request fails, and Rahul can try again.
+
+This is called optimistic locking. In JPA, we do it with one field marked @Version, and Hibernate checks the number for us
+
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------

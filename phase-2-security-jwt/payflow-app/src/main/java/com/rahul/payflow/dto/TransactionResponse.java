@@ -1,0 +1,35 @@
+package com.rahul.payflow.dto;
+
+import com.rahul.payflow.entity.Transaction;
+import com.rahul.payflow.entity.TransactionStatus;
+import com.rahul.payflow.entity.TransactionType;
+import com.rahul.payflow.entity.Wallet;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+
+public record TransactionResponse(
+        Long id,
+        Long fromWalletId,
+        Long toWalletId,
+        TransactionType type,
+        BigDecimal amount,
+        TransactionStatus status,
+        Instant createdAt
+) {
+    public static TransactionResponse from(Transaction transaction) {
+        return new TransactionResponse(
+                transaction.getId(),
+                walletId(transaction.getFromWallet()),
+                walletId(transaction.getToWallet()),
+                transaction.getType(),
+                transaction.getAmount(),
+                transaction.getStatus(),
+                transaction.getCreatedAt());
+    }
+
+    // A deposit has no from wallet, and a withdrawal has no to wallet
+    private static Long walletId(Wallet wallet) {
+        return wallet == null ? null : wallet.getId();
+    }
+}

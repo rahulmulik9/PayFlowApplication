@@ -10,10 +10,14 @@
         <module name="payflow-app" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="payflow-app (1)" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="payflow-app" options="-parameters" />
+      <module name="payflow-app (1)" options="-parameters" />
     </option>
   </component>
 </project>

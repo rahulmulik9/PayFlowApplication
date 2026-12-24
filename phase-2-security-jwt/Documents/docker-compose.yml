@@ -1,0 +1,17 @@
+name: payflow-phase-1
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: payflow-phase-1-db
+    environment:
+      POSTGRES_DB: payflow
+      POSTGRES_USER: payflow
+      POSTGRES_PASSWORD: payflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - payflow-data:/var/lib/postgresql/data
+
+volumes:
+  payflow-data:

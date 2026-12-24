@@ -127,6 +127,40 @@ throw new IllegalStateException("Insufficient balance")
 public Map<String, String> handleBusinessError(RuntimeException ex) {
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
+SecurityConfig: how Spring Security finds my rules
+
+@Configuration      = this class has setup methods (any kind, not only security)
+@Bean               = run this method once at startup and keep the object it returns
+SecurityFilterChain = the return type. This is how Spring Security finds it.
+
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()); // TEMPORARY: real rules come in Step 6
+        return http.build();
+    }
+}
+
+At startup:
+  Spring Security asks: "is there any SecurityFilterChain?"
+  found     -> uses my rules
+  not found -> default rules: every request needs login (401)
+
+On each request:
+  Postman -> Spring Security (checks the rules) -> Controller -> Service
+
+Remember:
+- The method name does not matter. The return type and @Bean matter.
+- The method runs once at startup, not on each request.
+- More than one SecurityFilterChain is allowed. The first one that matches the request is used.
+- permitAll() = let everyone in (TEMPORARY, real rules come in Step 6)
+- csrf is disabled because we will send a token, not use cookies.
+
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -5,6 +5,7 @@ import com.rahul.payflow.dto.RegisterResponse;
 import com.rahul.payflow.dto.UpdateUserRequest;
 import com.rahul.payflow.dto.UserResponse;
 import com.rahul.payflow.dto.WalletResponse;
+import com.rahul.payflow.entity.Role;
 import com.rahul.payflow.entity.User;
 import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.repository.UserRepository;
@@ -37,7 +38,8 @@ public class UserService {
         User user = userRepository.save(User.builder()
                 .fullName(request.fullName())
                 .email(email)
-                .password(request.password()) // plain text until BCrypt in Phase 2
+                .password(request.password())
+                .role(Role.CUSTOMER)
                 .active(true)
                 .build());
 

@@ -27,6 +27,10 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Enumerated(EnumType.STRING) // saves "CUSTOMER", not a number
+    @Column(nullable = false, length = 20)
+    private Role role;
+
     @Column(nullable = false)
     private boolean active;
 

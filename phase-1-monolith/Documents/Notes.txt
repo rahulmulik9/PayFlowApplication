@@ -91,6 +91,29 @@ The balance stays at ₹500, which is correct. The laptop request fails, and Rah
 This is called optimistic locking. In JPA, we do it with one field marked @Version, and Hibernate checks the number for us
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
+Where does @Valid look for what to validate?
+
+@PostMapping("/register")
+@ResponseStatus(HttpStatus.CREATED)
+public RegisterResponse register(@Valid @RequestBody RegisterRequest request) {
+    return userService.register(request);
+}
+
+@Valid looks at the class of the parameter it is written next to.
+Here that class is RegisterRequest
+
+public record RegisterRequest(
+        @NotBlank @Size(max = 100) String fullName,
+        @NotBlank @Email String email,
+        @NotBlank @Size(min = 8, max = 72) String password
+) {
+}
+
+The rules are the annotations on the fields: @NotBlank, @Email, @Size.
+@Valid only says "check this object now". It has no rules of its own but the annotation mention in the record has own rule
+
+If a rule fails: Spring returns 400, and the controller method does not run.
+Without @Valid: the rules are there, but nobody checks them.
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------

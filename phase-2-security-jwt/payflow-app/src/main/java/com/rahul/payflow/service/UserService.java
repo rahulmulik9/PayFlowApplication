@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.util.Locale;
@@ -26,6 +27,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // User and wallet are saved together, or not at all
     @Transactional
@@ -38,7 +40,7 @@ public class UserService {
         User user = userRepository.save(User.builder()
                 .fullName(request.fullName())
                 .email(email)
-                .password(request.password())
+                .password(passwordEncoder.encode(request.password())) // saves the hash, never the real password
                 .role(Role.CUSTOMER)
                 .active(true)
                 .build());

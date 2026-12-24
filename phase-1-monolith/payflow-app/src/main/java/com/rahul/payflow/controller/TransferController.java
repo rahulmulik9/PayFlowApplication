@@ -3,6 +3,7 @@ package com.rahul.payflow.controller;
 import com.rahul.payflow.dto.TransactionResponse;
 import com.rahul.payflow.dto.TransferRequest;
 import com.rahul.payflow.service.TransferService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +21,7 @@ public class TransferController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TransactionResponse transfer(@RequestBody TransferRequest request) {
+    public TransactionResponse transfer(@Valid @RequestBody TransferRequest request) {
         return transferService.transfer(request);
     }
 }

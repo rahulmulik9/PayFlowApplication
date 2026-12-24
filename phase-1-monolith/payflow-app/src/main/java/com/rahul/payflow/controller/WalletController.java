@@ -4,6 +4,7 @@ import com.rahul.payflow.dto.AmountRequest;
 import com.rahul.payflow.dto.TransactionResponse;
 import com.rahul.payflow.dto.WalletResponse;
 import com.rahul.payflow.service.WalletService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -29,12 +30,12 @@ public class WalletController {
     }
 
     @PostMapping("/{id}/deposit")
-    public WalletResponse deposit(@PathVariable Long id, @RequestBody AmountRequest request) {
+    public WalletResponse deposit(@PathVariable Long id,@Valid @RequestBody AmountRequest request) {
         return walletService.deposit(id, request.amount());
     }
 
     @PostMapping("/{id}/withdraw")
-    public WalletResponse withdraw(@PathVariable Long id, @RequestBody AmountRequest request) {
+    public WalletResponse withdraw(@PathVariable Long id,@Valid @RequestBody AmountRequest request) {
         return walletService.withdraw(id, request.amount());
     }
 

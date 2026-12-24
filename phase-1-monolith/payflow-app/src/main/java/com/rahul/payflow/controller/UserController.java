@@ -5,6 +5,7 @@ import com.rahul.payflow.dto.RegisterResponse;
 import com.rahul.payflow.dto.UpdateUserRequest;
 import com.rahul.payflow.dto.UserResponse;
 import com.rahul.payflow.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -29,7 +30,7 @@ public class UserController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public RegisterResponse register(@RequestBody RegisterRequest request) {
+    public RegisterResponse register(@Valid @RequestBody RegisterRequest request) {
         return userService.register(request);
     }
 
@@ -44,7 +45,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserResponse updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
+    public UserResponse updateUser(@PathVariable Long id,@Valid @RequestBody UpdateUserRequest request) {
         return userService.updateUser(id, request);
     }
 

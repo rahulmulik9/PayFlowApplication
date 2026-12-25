@@ -10,6 +10,7 @@ import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.UserRepository;
 import com.rahul.payflow.repository.WalletRepository;
+import com.rahul.payflow.security.OwnershipChecker;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class TransferService {
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
+    private final OwnershipChecker ownershipChecker;
 
     // Debit, credit and the transaction row commit together, or all roll back
     @Transactional

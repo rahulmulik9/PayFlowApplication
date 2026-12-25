@@ -8,6 +8,7 @@ import com.rahul.payflow.entity.TransactionType;
 import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.WalletRepository;
+import com.rahul.payflow.security.OwnershipChecker;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,7 @@ public class WalletService {
 
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
+    private final OwnershipChecker ownershipChecker;
 
     @Transactional(readOnly = true)
     public WalletResponse getWallet(Long walletId) {

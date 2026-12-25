@@ -127,6 +127,18 @@ throw new IllegalStateException("Insufficient balance")
 public Map<String, String> handleBusinessError(RuntimeException ex) {
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
+JwtTokenProvider:It creates tokens, reads them, and also checks them (stamp and expiry).
+JwtAuthenticationFilter: The filter doesn't check the token itself; it asks JwtTokenProvider to do that.
+                        Its own job is to take the token from the header and, if it's valid, tell Spring Security who is calling.
+                        That second part is the main purpose.
+addFilterBefore: It tells Spring Security where to put our filter.
+             But UsernamePasswordAuthenticationFilter handles Spring's own login form, and we don't use that form, so it doesn't run in our app.
+              We use its name only to mark a position, like saying "stand where the login desk would be"
+
+JwtTokenProvider: creates, reads and checks tokens.
+JwtAuthenticationFilter: runs on each request, takes the token from the header, and if valid, saves the user in the SecurityContext.
+addFilterBefore: puts our filter early in the chain, before the authorization check.
+
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------

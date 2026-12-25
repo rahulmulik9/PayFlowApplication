@@ -1,5 +1,8 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="PayflowAppApplication" type="Application" factoryName="Application" nameIsGenerated="true">
+    <envs>
+      <env name="JWT_SECRET" value="payflow-local-secret-key-change-me-12345" />
+    </envs>
     <option name="MAIN_CLASS_NAME" value="com.rahul.payflow.PayflowAppApplication" />
     <module name="payflow-app" />
     <option name="VM_PARAMETERS" value="-Duser.timezone=UTC" />

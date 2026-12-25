@@ -41,10 +41,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private void setLoggedInUser(String email) {
         try {
             UserDetails user = userDetailsService.loadUserByUsername(email);
+            if (!user.isEnabled()) {
+                return; // deactivated user, so the request stays "not logged in"
+            }
             var authentication = new UsernamePasswordAuthenticationToken(
                     user, null, user.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            System.out.println("Request from: " + email); // temporary, for the test
         } catch (UsernameNotFoundException e) {
             // no such user, so the request stays "not logged in"
         }

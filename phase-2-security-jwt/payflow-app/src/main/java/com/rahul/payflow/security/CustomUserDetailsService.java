@@ -15,10 +15,19 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String email) {
-        User user = userRepository.findByEmail(email.trim().toLowerCase())
+    public UserDetails loadUserByUsername(String email) { // used at login
+        return userRepository.findByEmail(email.trim().toLowerCase())
+                .map(this::toUserDetails)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    }
 
+    public UserDetails loadUserById(Long id) { // used by the filter
+        return userRepository.findById(id)
+                .map(this::toUserDetails)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    }
+
+    private UserDetails toUserDetails(User user) {
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
                 .password(user.getPassword())

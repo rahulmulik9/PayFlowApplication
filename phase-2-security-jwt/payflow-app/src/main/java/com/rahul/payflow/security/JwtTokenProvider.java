@@ -28,12 +28,12 @@ public class JwtTokenProvider {
         this.refreshValidity = refreshValidity;
     }
 
-    public String createAccessToken(String email) {
-        return createToken(email, "ACCESS", accessValidity);
+    public String createAccessToken(Long userId) {
+        return createToken(userId.toString(), "ACCESS", accessValidity);
     }
 
-    public String createRefreshToken(String email) {
-        return createToken(email, "REFRESH", refreshValidity);
+    public String createRefreshToken(Long userId) {
+        return createToken(userId.toString(), "REFRESH", refreshValidity);
     }
 
     public boolean isValid(String token, String expectedType) {
@@ -44,14 +44,14 @@ public class JwtTokenProvider {
         }
     }
 
-    public String getEmail(String token) {
-        return readToken(token).getSubject();
+    public Long getUserId(String token) {
+        return Long.valueOf(readToken(token).getSubject());
     }
 
-    private String createToken(String email, String type, Duration validity) {
+    private String createToken(String subject, String type, Duration validity) {
         Instant now = Instant.now();
         return Jwts.builder()
-                .subject(email)
+                .subject(subject)
                 .claim("type", type)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(validity)))

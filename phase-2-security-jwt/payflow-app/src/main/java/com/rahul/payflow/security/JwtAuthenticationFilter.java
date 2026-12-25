@@ -31,16 +31,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
             if (jwtTokenProvider.isValid(token, "ACCESS")) {
-                setLoggedInUser(jwtTokenProvider.getEmail(token));
+                setLoggedInUser(jwtTokenProvider.getUserId(token));
             }
         }
 
         filterChain.doFilter(request, response);
     }
 
-    private void setLoggedInUser(String email) {
+    private void setLoggedInUser(Long userId) {
         try {
-            UserDetails user = userDetailsService.loadUserByUsername(email);
+            UserDetails user = userDetailsService.loadUserById(userId);
             if (!user.isEnabled()) {
                 return; // deactivated user, so the request stays "not logged in"
             }

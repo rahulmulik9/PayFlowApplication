@@ -3,6 +3,7 @@ package com.rahul.payflow.service;
 import com.rahul.payflow.dto.LoginRequest;
 import com.rahul.payflow.dto.RefreshRequest;
 import com.rahul.payflow.dto.TokenResponse;
+import com.rahul.payflow.repository.UserRepository;
 import com.rahul.payflow.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,6 +17,7 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
+    private final UserRepository userRepository;
 
     public TokenResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();
@@ -24,9 +26,10 @@ public class AuthService {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, request.password()));
 
+        Long userId = userRepository.findByEmail(email).orElseThrow().getId();
         return new TokenResponse(
-                jwtTokenProvider.createAccessToken(email),
-                jwtTokenProvider.createRefreshToken(email));
+                jwtTokenProvider.createAccessToken(userId),
+                jwtTokenProvider.createRefreshToken(userId));
     }
 
     public TokenResponse refresh(RefreshRequest request) {
@@ -36,7 +39,7 @@ public class AuthService {
             throw new BadCredentialsException("Invalid refresh token");
         }
 
-        String email = jwtTokenProvider.getEmail(refreshToken);
-        return new TokenResponse(jwtTokenProvider.createAccessToken(email), refreshToken);
+        Long userId = jwtTokenProvider.getUserId(refreshToken);
+        return new TokenResponse(jwtTokenProvider.createAccessToken(userId), refreshToken);
     }
 }

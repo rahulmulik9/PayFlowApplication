@@ -4,7 +4,7 @@
   <component name="MavenProjectsManager">
     <option name="originalFiles">
       <list>
-        <option value="$PROJECT_DIR$/phase-1-monolith/payflow-app/pom.xml" />
+        <option value="$PROJECT_DIR$/phase-2-security-jwt/payflow-app/pom.xml" />
       </list>
     </option>
   </component>

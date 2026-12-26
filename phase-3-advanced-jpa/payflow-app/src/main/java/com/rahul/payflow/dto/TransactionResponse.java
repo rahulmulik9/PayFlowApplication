@@ -37,7 +37,7 @@ public record TransactionResponse(
         return wallet == null ? null : wallet.getId();
     }
 
-    // This line goes to the database for each new person: the N+1 problem
+    // No extra query: findHistory already loaded the user
     private static String name(Wallet wallet) {
         return wallet == null ? null : wallet.getUser().getFullName();
     }

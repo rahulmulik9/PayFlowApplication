@@ -10,6 +10,7 @@ import com.rahul.payflow.entity.User;
 import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.repository.UserRepository;
 import com.rahul.payflow.repository.WalletRepository;
+import com.rahul.payflow.security.OwnershipChecker;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,6 +29,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
     private final PasswordEncoder passwordEncoder;
+    private final OwnershipChecker ownershipChecker;
 
     // User and wallet are saved together, or not at all
     @Transactional
@@ -56,7 +58,9 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponse getUser(Long id) {
-        return UserResponse.from(findUser(id));
+        User user = findUser(id);
+        ownershipChecker.checkOwnerOrAdmin(user);
+        return UserResponse.from(user);
     }
 
     @Transactional(readOnly = true)
@@ -67,6 +71,7 @@ public class UserService {
     @Transactional
     public UserResponse updateUser(Long id, UpdateUserRequest request) {
         User user = findUser(id);
+        ownershipChecker.checkOwner(user);   // new
         String email = normalizeEmail(request.email());
 
         if (!email.equals(user.getEmail()) && userRepository.existsByEmail(email)) {
@@ -81,6 +86,7 @@ public class UserService {
     @Transactional
     public void deactivateUser(Long id) {
         User user = findUser(id);
+        ownershipChecker.checkOwnerOrAdmin(user);   // new
         Wallet wallet = walletRepository.findByUserId(id)
                 .orElseThrow(() -> new EntityNotFoundException("Wallet not found for user " + id));
 

@@ -39,6 +39,7 @@ public class TransferService {
 
         Wallet from = walletRepository.findById(request.fromWalletId())
                 .orElseThrow(() -> new EntityNotFoundException("Wallet not found: " + request.fromWalletId()));
+        ownershipChecker.checkOwner(from);   // new
 
         String toEmail = request.toEmail().trim().toLowerCase(Locale.ROOT);
         User receiver = userRepository.findByEmail(toEmail)

@@ -28,14 +28,16 @@ public class WalletService {
 
     @Transactional(readOnly = true)
     public WalletResponse getWallet(Long walletId) {
-        return WalletResponse.from(findWallet(walletId));
+        Wallet wallet = findWallet(walletId);
+        ownershipChecker.checkOwnerOrAdmin(wallet.getUser());
+        return WalletResponse.from(wallet);
     }
 
     @Transactional
     public WalletResponse deposit(Long walletId, BigDecimal amount) {
         checkAmount(amount);
         Wallet wallet = findActiveWallet(walletId);
-
+        ownershipChecker.checkOwner(wallet);
         wallet.setBalance(wallet.getBalance().add(amount));
 
         transactionRepository.save(Transaction.builder()
@@ -52,7 +54,7 @@ public class WalletService {
     public WalletResponse withdraw(Long walletId, BigDecimal amount) {
         checkAmount(amount);
         Wallet wallet = findActiveWallet(walletId);
-
+        ownershipChecker.checkOwner(wallet);
         if (wallet.getBalance().compareTo(amount) < 0) {
             throw new IllegalStateException("Insufficient balance");
         }
@@ -70,7 +72,8 @@ public class WalletService {
 
     @Transactional(readOnly = true)
     public Page<TransactionResponse> getHistory(Long walletId, Pageable pageable) {
-        findWallet(walletId); // unknown wallet gives "not found", not an empty page
+        Wallet wallet = findWallet(walletId); // unknown wallet gives "not found", not an empty page
+        ownershipChecker.checkOwnerOrAdmin(wallet.getUser());
         return transactionRepository.findHistory(walletId, pageable).map(TransactionResponse::from);
     }
 

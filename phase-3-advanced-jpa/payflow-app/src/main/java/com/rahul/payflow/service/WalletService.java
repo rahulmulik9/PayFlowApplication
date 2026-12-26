@@ -19,12 +19,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 
 import java.math.BigDecimal;
 
 @Service
 @RequiredArgsConstructor
 public class WalletService {
+
+    // A "day" for our users is a day in India
+    private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
 
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
@@ -89,11 +96,20 @@ public class WalletService {
         return WalletResponse.from(wallet);
     }
 
+    // from and to are optional. No dates = the full history
     @Transactional(readOnly = true)
-    public Page<TransactionResponse> getHistory(Long walletId, Pageable pageable) {
+    public Page<TransactionResponse> getHistory(Long walletId, LocalDate from, LocalDate to, Pageable pageable) {
         Wallet wallet = findWallet(walletId); // unknown wallet gives "not found", not an empty page
         ownershipChecker.checkOwnerOrAdmin(wallet.getUser());
-        return transactionRepository.findHistory(walletId, pageable).map(TransactionResponse::from);
+
+        Instant start = from == null ? Instant.EPOCH : from.atStartOfDay(INDIA).toInstant();
+        Instant end = to == null ? Instant.now().plus(1, ChronoUnit.DAYS)
+                : to.plusDays(1).atStartOfDay(INDIA).toInstant(); // the "to" day is included
+
+        if (!start.isBefore(end)) {
+            throw new IllegalArgumentException("'from' must not be after 'to'");
+        }
+        return transactionRepository.findHistory(walletId, start, end, pageable).map(TransactionResponse::from);
     }
 
     private Wallet findWallet(Long walletId) {

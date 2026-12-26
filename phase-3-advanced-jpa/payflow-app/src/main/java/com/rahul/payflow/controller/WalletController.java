@@ -1,6 +1,7 @@
 package com.rahul.payflow.controller;
 
 import com.rahul.payflow.dto.AmountRequest;
+import com.rahul.payflow.dto.BalanceCheckResponse;
 import com.rahul.payflow.dto.TransactionResponse;
 import com.rahul.payflow.dto.WalletResponse;
 import com.rahul.payflow.service.WalletService;
@@ -45,5 +46,11 @@ public class WalletController {
             @PathVariable Long id,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return new PagedModel<>(walletService.getHistory(id, pageable));
+    }
+
+    // ADMIN only, see SecurityConfig
+    @GetMapping("/{id}/balance-check")
+    public BalanceCheckResponse checkBalance(@PathVariable Long id) {
+        return walletService.checkBalance(id);
     }
 }

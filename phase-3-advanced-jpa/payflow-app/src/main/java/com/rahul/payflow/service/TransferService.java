@@ -2,11 +2,8 @@ package com.rahul.payflow.service;
 
 import com.rahul.payflow.dto.TransactionResponse;
 import com.rahul.payflow.dto.TransferRequest;
-import com.rahul.payflow.entity.Transaction;
-import com.rahul.payflow.entity.TransactionStatus;
-import com.rahul.payflow.entity.TransactionType;
-import com.rahul.payflow.entity.User;
-import com.rahul.payflow.entity.Wallet;
+import com.rahul.payflow.entity.*;
+import com.rahul.payflow.repository.LedgerEntryRepository;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.UserRepository;
 import com.rahul.payflow.repository.WalletRepository;
@@ -30,6 +27,7 @@ public class TransferService {
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
     private final OwnershipChecker ownershipChecker;
+    private final LedgerEntryRepository ledgerEntryRepository;
 
     // Debit, credit and the transaction row commit together, or all roll back
     @Transactional
@@ -68,6 +66,19 @@ public class TransferService {
                 .status(TransactionStatus.SUCCESS)
                 .build());
 
+        ledgerEntryRepository.save(LedgerEntry.builder()
+                .transaction(transaction)
+                .wallet(from)
+                .type(EntryType.DEBIT) // sender: money out
+                .amount(amount)
+                .build());
+
+        ledgerEntryRepository.save(LedgerEntry.builder()
+                .transaction(transaction)
+                .wallet(to)
+                .type(EntryType.CREDIT) // receiver: money in
+                .amount(amount)
+                .build());
         return TransactionResponse.from(transaction);
     }
 

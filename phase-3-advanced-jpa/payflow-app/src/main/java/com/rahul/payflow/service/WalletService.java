@@ -9,6 +9,10 @@ import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.WalletRepository;
 import com.rahul.payflow.security.OwnershipChecker;
+import com.rahul.payflow.entity.EntryType;
+import com.rahul.payflow.entity.LedgerEntry;
+import com.rahul.payflow.repository.LedgerEntryRepository;
+import com.rahul.payflow.dto.BalanceCheckResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,6 +29,7 @@ public class WalletService {
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
     private final OwnershipChecker ownershipChecker;
+    private final LedgerEntryRepository ledgerEntryRepository;
 
     @Transactional(readOnly = true)
     public WalletResponse getWallet(Long walletId) {
@@ -40,11 +45,18 @@ public class WalletService {
         ownershipChecker.checkOwner(wallet);
         wallet.setBalance(wallet.getBalance().add(amount));
 
-        transactionRepository.save(Transaction.builder()
+        Transaction transaction = transactionRepository.save(Transaction.builder()
                 .toWallet(wallet)
                 .type(TransactionType.DEPOSIT)
                 .amount(amount)
                 .status(TransactionStatus.SUCCESS)
+                .build());
+
+        ledgerEntryRepository.save(LedgerEntry.builder()
+                .transaction(transaction)
+                .wallet(wallet)
+                .type(EntryType.CREDIT) // money in
+                .amount(amount)
                 .build());
 
         return WalletResponse.from(wallet);
@@ -60,11 +72,18 @@ public class WalletService {
         }
         wallet.setBalance(wallet.getBalance().subtract(amount));
 
-        transactionRepository.save(Transaction.builder()
+        Transaction transaction = transactionRepository.save(Transaction.builder()
                 .fromWallet(wallet)
                 .type(TransactionType.WITHDRAWAL)
                 .amount(amount)
                 .status(TransactionStatus.SUCCESS)
+                .build());
+
+        ledgerEntryRepository.save(LedgerEntry.builder()
+                .transaction(transaction)
+                .wallet(wallet)
+                .type(EntryType.DEBIT) // money out
+                .amount(amount)
                 .build());
 
         return WalletResponse.from(wallet);
@@ -94,5 +113,17 @@ public class WalletService {
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero");
         }
+    }
+    // Balance from the ledger = all CREDIT - all DEBIT
+    @Transactional(readOnly = true)
+    public BalanceCheckResponse checkBalance(Long walletId) {
+        Wallet wallet = findWallet(walletId);
+
+        BigDecimal credits = ledgerEntryRepository.sumAmount(walletId, EntryType.CREDIT);
+        BigDecimal debits = ledgerEntryRepository.sumAmount(walletId, EntryType.DEBIT);
+        BigDecimal ledgerBalance = credits.subtract(debits);
+
+        boolean matches = wallet.getBalance().compareTo(ledgerBalance) == 0;
+        return new BalanceCheckResponse(walletId, wallet.getBalance(), ledgerBalance, matches);
     }
 }

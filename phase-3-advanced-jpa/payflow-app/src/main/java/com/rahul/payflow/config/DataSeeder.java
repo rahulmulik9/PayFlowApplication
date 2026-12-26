@@ -26,8 +26,6 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        createUser("Rahul", "rahul@payflow.com", Role.CUSTOMER);
-        createUser("Priya", "priya@payflow.com", Role.CUSTOMER);
         createUser("Admin", "admin@payflow.com", Role.ADMIN);
     }
 

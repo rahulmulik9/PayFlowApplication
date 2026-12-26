@@ -68,8 +68,7 @@ public class WalletService {
 
     @Transactional(readOnly = true)
     public Page<TransactionResponse> getHistory(Long walletId, Pageable pageable) {
-        Wallet wallet = findWallet(walletId); // unknown wallet gives "not found", not an empty page
-        ownershipChecker.checkOwner(wallet);
+        findWallet(walletId); // unknown wallet gives "not found", not an empty page
         return transactionRepository.findHistory(walletId, pageable).map(TransactionResponse::from);
     }
 

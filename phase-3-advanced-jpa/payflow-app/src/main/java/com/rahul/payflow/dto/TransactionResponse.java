@@ -11,7 +11,9 @@ import java.time.Instant;
 public record TransactionResponse(
         Long id,
         Long fromWalletId,
+        String fromName,
         Long toWalletId,
+        String toName,
         TransactionType type,
         BigDecimal amount,
         TransactionStatus status,
@@ -21,15 +23,22 @@ public record TransactionResponse(
         return new TransactionResponse(
                 transaction.getId(),
                 walletId(transaction.getFromWallet()),
+                name(transaction.getFromWallet()),
                 walletId(transaction.getToWallet()),
+                name(transaction.getToWallet()),
                 transaction.getType(),
                 transaction.getAmount(),
                 transaction.getStatus(),
                 transaction.getCreatedAt());
     }
 
-    // A deposit has no from wallet, and a withdrawal has no to wallet
+    // A deposit has no "from wallet", and a withdrawal has no "to wallet"
     private static Long walletId(Wallet wallet) {
         return wallet == null ? null : wallet.getId();
+    }
+
+    // No extra query: findHistory already loaded the user
+    private static String name(Wallet wallet) {
+        return wallet == null ? null : wallet.getUser().getFullName();
     }
 }

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PayFlow",
-    "description": "PayFlow up to Phase 4, Step 3 (status codes). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
+    "description": "PayFlow up to Phase 4, Step 4 (wrong fields). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -607,6 +607,10 @@
                   "});",
                   "pm.test('Code is VALIDATION_FAILED', function () {",
                   "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+                  "});",
+                  "pm.test('fieldErrors shows: password', function () {",
+                  "    const fields = pm.response.json().fieldErrors.map(e => e.field);",
+                  "    pm.expect(fields).to.include.members([\"password\"]);",
                   "});"
                 ]
               }
@@ -1451,6 +1455,10 @@
                   "});",
                   "pm.test('Code is VALIDATION_FAILED', function () {",
                   "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+                  "});",
+                  "pm.test('fieldErrors shows: password', function () {",
+                  "    const fields = pm.response.json().fieldErrors.map(e => e.field);",
+                  "    pm.expect(fields).to.include.members([\"password\"]);",
                   "});"
                 ]
               }
@@ -1481,6 +1489,69 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"fullName\": \"Test\",\n  \"email\": \"short.{{runId}}@test.com\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register with a wrong email and a short password (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is VALIDATION_FAILED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+                  "});",
+                  "pm.test('fieldErrors shows: email, password', function () {",
+                  "    const fields = pm.response.json().fieldErrors.map(e => e.field);",
+                  "    pm.expect(fields).to.include.members([\"email\", \"password\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test\",\n  \"email\": \"priya-at-test\",\n  \"password\": \"123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1839,6 +1910,9 @@
                   "});",
                   "pm.test('Code is INSUFFICIENT_BALANCE', function () {",
                   "    pm.expect(pm.response.json().code).to.eql('INSUFFICIENT_BALANCE');",
+                  "});",
+                  "pm.test('No fieldErrors for a low balance', function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property('fieldErrors');",
                   "});"
                 ]
               }
@@ -1973,6 +2047,10 @@
                   "});",
                   "pm.test('Code is VALIDATION_FAILED', function () {",
                   "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+                  "});",
+                  "pm.test('fieldErrors shows: amount', function () {",
+                  "    const fields = pm.response.json().fieldErrors.map(e => e.field);",
+                  "    pm.expect(fields).to.include.members([\"amount\"]);",
                   "});"
                 ]
               }
@@ -3804,6 +3882,10 @@
                   "});",
                   "pm.test('Code is VALIDATION_FAILED', function () {",
                   "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+                  "});",
+                  "pm.test('fieldErrors shows: nickname', function () {",
+                  "    const fields = pm.response.json().fieldErrors.map(e => e.field);",
+                  "    pm.expect(fields).to.include.members([\"nickname\"]);",
                   "});"
                 ]
               }

@@ -1,6 +1,7 @@
 package com.rahul.payflow.exception;
 
 import com.rahul.payflow.dto.ErrorResponse;
+import com.rahul.payflow.dto.FieldErrorResponse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -23,14 +25,14 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(ex.getCode(), ex.getMessage(), request.getRequestURI()));
     }
 
-    // 2. @Valid failed: put every wrong field in one message (a proper list comes in Step 4)
+    // 2. @Valid failed: show every wrong field with its message
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT) // 422
     public ErrorResponse handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
-        String message = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .collect(Collectors.joining(", "));
-        return ErrorResponse.of("VALIDATION_FAILED", message, request.getRequestURI());
+        List<FieldErrorResponse> fieldErrors = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new FieldErrorResponse(error.getField(), error.getDefaultMessage()))
+                .toList();
+        return ErrorResponse.of("VALIDATION_FAILED", "Some fields are not correct", request.getRequestURI(), fieldErrors);
     }
 
     // 3. Small rules without their own exception: it does not exist

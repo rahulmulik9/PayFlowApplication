@@ -1,8 +1,8 @@
 package com.rahul.payflow.dto;
 
+import com.rahul.payflow.validation.PositiveAmount;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -18,8 +18,9 @@ public record TransferRequest(
         String toEmail,
 
         @NotNull(message = "Amount is required")
+        @PositiveAmount
         @DecimalMin(value = "1", message = "Amount must be at least 1")
         @DecimalMax(value = "100000", message = "Amount can be at most 100000")
-        @Digits(integer = 6, fraction = 2, message = "Amount is too large or has more than 2 decimals")
         BigDecimal amount
-) {}
+) {
+}

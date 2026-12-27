@@ -66,7 +66,7 @@ public class BeneficiaryService {
     @Transactional
     public void remove(Long id) {
         Beneficiary beneficiary = beneficiaryRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException("Payee not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Payee not found: " + id));
         ownershipChecker.checkOwner(beneficiary.getUser()); // is it in my list?
         beneficiaryRepository.delete(beneficiary);
     }

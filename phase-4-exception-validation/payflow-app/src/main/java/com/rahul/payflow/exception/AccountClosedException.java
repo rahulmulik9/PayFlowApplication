@@ -1,8 +1,10 @@
 package com.rahul.payflow.exception;
 
+import org.springframework.http.HttpStatus;
+
 public class AccountClosedException extends PayFlowException {
 
     public AccountClosedException() {
-        super("ACCOUNT_CLOSED", "Account is closed");
+        super(HttpStatus.CONFLICT, "ACCOUNT_CLOSED", "Account is closed");
     }
 }

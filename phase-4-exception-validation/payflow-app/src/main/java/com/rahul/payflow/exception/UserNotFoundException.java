@@ -1,8 +1,10 @@
 package com.rahul.payflow.exception;
 
+import org.springframework.http.HttpStatus;
+
 public class UserNotFoundException extends PayFlowException {
 
     public UserNotFoundException(String message) {
-        super("USER_NOT_FOUND", message);
+        super(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", message);
     }
 }

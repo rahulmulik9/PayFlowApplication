@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PayFlow",
-    "description": "PayFlow up to Phase 4, Step 4 (wrong fields). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
+    "description": "PayFlow up to Phase 4, Step 5 (own amount rule). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -2099,6 +2099,81 @@
           "response": []
         },
         {
+          "name": "Rahul - deposit with 3 decimals (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is VALIDATION_FAILED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+                  "});",
+                  "pm.test('fieldErrors shows: amount', function () {",
+                  "    const fields = pm.response.json().fieldErrors.map(e => e.field);",
+                  "    pm.expect(fields).to.include.members([\"amount\"]);",
+                  "});",
+                  "pm.test('Message comes from @PositiveAmount', function () {",
+                  "    const messages = pm.response.json().fieldErrors.map(e => e.message);",
+                  "    pm.expect(messages).to.include('Amount must be more than zero, with at most 2 decimals');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallets/{{rahulWalletId}}/deposit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wallets",
+                "{{rahulWalletId}}",
+                "deposit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rahulToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 10.555\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Rahul - own history",
           "event": [
             {
@@ -3267,6 +3342,79 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"fromWalletId\": {{rahulWalletId}},\n  \"toEmail\": \"{{priyaEmail}}\",\n  \"amount\": 90000.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rahul - send with 3 decimals (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is VALIDATION_FAILED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+                  "});",
+                  "pm.test('fieldErrors shows: amount', function () {",
+                  "    const fields = pm.response.json().fieldErrors.map(e => e.field);",
+                  "    pm.expect(fields).to.include.members([\"amount\"]);",
+                  "});",
+                  "pm.test('Message comes from @PositiveAmount', function () {",
+                  "    const messages = pm.response.json().fieldErrors.map(e => e.message);",
+                  "    pm.expect(messages).to.include('Amount must be more than zero, with at most 2 decimals');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rahulToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromWalletId\": {{rahulWalletId}},\n  \"toEmail\": \"{{priyaEmail}}\",\n  \"amount\": 10.555\n}",
               "options": {
                 "raw": {
                   "language": "json"

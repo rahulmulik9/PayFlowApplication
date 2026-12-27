@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PayFlow",
-    "description": "PayFlow up to Phase 3 (Ledger). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
+    "description": "PayFlow up to Phase 4, Step 2 (own exceptions). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -597,6 +597,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is VALIDATION_FAILED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
                   "});"
                 ]
               }
@@ -1372,6 +1382,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is EMAIL_ALREADY_USED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('EMAIL_ALREADY_USED');",
                   "});"
                 ]
               }
@@ -1421,6 +1441,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is VALIDATION_FAILED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
                   "});"
                 ]
               }
@@ -1799,6 +1829,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is INSUFFICIENT_BALANCE', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('INSUFFICIENT_BALANCE');",
                   "});"
                 ]
               }
@@ -1847,6 +1887,73 @@
           "response": []
         },
         {
+          "name": "Rahul - withdraw from a wallet that does not exist (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is WALLET_NOT_FOUND', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('WALLET_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallets/999999999/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wallets",
+                "999999999",
+                "withdraw"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rahulToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 999999.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Rahul - deposit a negative amount (400)",
           "event": [
             {
@@ -1856,6 +1963,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is VALIDATION_FAILED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
                   "});"
                 ]
               }
@@ -2149,6 +2266,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is REQUEST_REFUSED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('REQUEST_REFUSED');",
                   "});"
                 ]
               }
@@ -3016,6 +3143,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is INSUFFICIENT_BALANCE', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('INSUFFICIENT_BALANCE');",
                   "});"
                 ]
               }
@@ -3062,6 +3199,71 @@
           "response": []
         },
         {
+          "name": "Rahul - send to an unknown email (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is USER_NOT_FOUND', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('USER_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rahulToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromWalletId\": {{rahulWalletId}},\n  \"toEmail\": \"nobody.{{runId}}@test.com\",\n  \"amount\": 10.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Rahul - send to himself (400)",
           "event": [
             {
@@ -3071,6 +3273,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is REQUEST_REFUSED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('REQUEST_REFUSED');",
                   "});"
                 ]
               }
@@ -3126,6 +3338,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is ACCOUNT_CLOSED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('ACCOUNT_CLOSED');",
                   "});"
                 ]
               }
@@ -3377,6 +3599,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is REQUEST_REFUSED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('REQUEST_REFUSED');",
                   "});"
                 ]
               }
@@ -3432,6 +3664,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is REQUEST_REFUSED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('REQUEST_REFUSED');",
                   "});"
                 ]
               }
@@ -3487,6 +3729,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is ACCOUNT_CLOSED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('ACCOUNT_CLOSED');",
                   "});"
                 ]
               }
@@ -3542,6 +3794,16 @@
                 "exec": [
                   "pm.test('Status is 400', function () {",
                   "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is VALIDATION_FAILED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
                   "});"
                 ]
               }

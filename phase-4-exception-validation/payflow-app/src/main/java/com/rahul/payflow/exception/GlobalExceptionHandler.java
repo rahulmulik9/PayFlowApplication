@@ -36,4 +36,9 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleConflict(OptimisticLockingFailureException ex, HttpServletRequest request) {
         return ErrorResponse.of("WALLET_CHANGED", "Wallet was just changed. Please try again.", request.getRequestURI());
     }
+    // Our own exceptions: each one brings its own code
+    @ExceptionHandler(PayFlowException.class)
+    public ErrorResponse handlePayFlowError(PayFlowException ex, HttpServletRequest request) {
+        return ErrorResponse.of(ex.getCode(), ex.getMessage(), request.getRequestURI());
+    }
 }

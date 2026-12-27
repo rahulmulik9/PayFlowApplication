@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PayFlow",
-    "description": "PayFlow up to Phase 4, Step 6, Part A (surprise errors). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
+    "description": "PayFlow up to Phase 4, Step 6 (every error in one format). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -829,6 +829,16 @@
                 "exec": [
                   "pm.test('Status is 401', function () {",
                   "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is UNAUTHORIZED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
                   "});"
                 ]
               }
@@ -864,6 +874,16 @@
                 "exec": [
                   "pm.test('Status is 401', function () {",
                   "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is UNAUTHORIZED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
                   "});"
                 ]
               }
@@ -921,6 +941,16 @@
                 "exec": [
                   "pm.test('Status is 401', function () {",
                   "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is UNAUTHORIZED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
                   "});"
                 ]
               }
@@ -1134,6 +1164,16 @@
                 "exec": [
                   "pm.test('Status is 403', function () {",
                   "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is FORBIDDEN', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('FORBIDDEN');",
                   "});"
                 ]
               }
@@ -1673,6 +1713,16 @@
                 "exec": [
                   "pm.test('Status is 401', function () {",
                   "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is UNAUTHORIZED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
                   "});"
                 ]
               }
@@ -1821,6 +1871,16 @@
                 "exec": [
                   "pm.test('Status is 401', function () {",
                   "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is UNAUTHORIZED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
                   "});"
                 ]
               }
@@ -3159,6 +3219,16 @@
                 "exec": [
                   "pm.test('Status is 403', function () {",
                   "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is FORBIDDEN', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('FORBIDDEN');",
                   "});"
                 ]
               }
@@ -3311,6 +3381,16 @@
                 "exec": [
                   "pm.test('Status is 401', function () {",
                   "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is UNAUTHORIZED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
                   "});"
                 ]
               }
@@ -4019,6 +4099,16 @@
                 "exec": [
                   "pm.test('Status is 401', function () {",
                   "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Error has code, message, timestamp and path', function () {",
+                  "    const error = pm.response.json();",
+                  "    pm.expect(error.code).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.message).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.timestamp).to.be.a('string').and.not.empty;",
+                  "    pm.expect(error.path).to.include('/api/');",
+                  "});",
+                  "pm.test('Code is UNAUTHORIZED', function () {",
+                  "    pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
                   "});"
                 ]
               }

@@ -3,10 +3,7 @@ package com.rahul.payflow.service;
 import com.rahul.payflow.dto.TransactionResponse;
 import com.rahul.payflow.dto.TransferRequest;
 import com.rahul.payflow.entity.*;
-import com.rahul.payflow.exception.AccountClosedException;
-import com.rahul.payflow.exception.InsufficientBalanceException;
-import com.rahul.payflow.exception.UserNotFoundException;
-import com.rahul.payflow.exception.WalletNotFoundException;
+import com.rahul.payflow.exception.*;
 import com.rahul.payflow.repository.LedgerEntryRepository;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.UserRepository;
@@ -14,6 +11,7 @@ import com.rahul.payflow.repository.WalletRepository;
 import com.rahul.payflow.security.OwnershipChecker;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,7 +48,7 @@ public class TransferService {
                 .orElseThrow(() -> new WalletNotFoundException("Receiver wallet not found"));
 
         if (from.getId().equals(to.getId())) {
-            throw new IllegalArgumentException("Cannot transfer to your own wallet");
+            throw new RequestRefusedException(HttpStatus.UNPROCESSABLE_CONTENT, "Cannot transfer to your own wallet");
         }
         if (!from.getUser().isActive() || !receiver.isActive()) {
             throw new AccountClosedException();
@@ -88,7 +86,7 @@ public class TransferService {
 
     private void checkAmount(BigDecimal amount) {
         if (amount == null || amount.compareTo(MIN_AMOUNT) < 0 || amount.compareTo(MAX_AMOUNT) > 0) {
-            throw new IllegalArgumentException("Amount must be between 1 and 100000");
+            throw new RequestRefusedException(HttpStatus.UNPROCESSABLE_CONTENT, "Amount must be between 1 and 100000");
         }
     }
 }

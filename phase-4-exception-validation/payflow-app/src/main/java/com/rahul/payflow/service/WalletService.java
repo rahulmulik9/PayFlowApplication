@@ -8,6 +8,7 @@ import com.rahul.payflow.entity.TransactionType;
 import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.exception.AccountClosedException;
 import com.rahul.payflow.exception.InsufficientBalanceException;
+import com.rahul.payflow.exception.RequestRefusedException;
 import com.rahul.payflow.exception.WalletNotFoundException;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.WalletRepository;
@@ -20,6 +21,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
@@ -110,7 +112,7 @@ public class WalletService {
                 : to.plusDays(1).atStartOfDay(INDIA).toInstant(); // the "to" day is included
 
         if (!start.isBefore(end)) {
-            throw new IllegalArgumentException("'from' must not be after 'to'");
+            throw new RequestRefusedException(HttpStatus.UNPROCESSABLE_CONTENT, "'from' must not be after 'to'");
         }
         return transactionRepository.findHistory(walletId, start, end, pageable).map(TransactionResponse::from);
     }
@@ -130,7 +132,7 @@ public class WalletService {
 
     private void checkAmount(BigDecimal amount) {
         if (amount == null || amount.signum() <= 0) {
-            throw new IllegalArgumentException("Amount must be greater than zero");
+            throw new RequestRefusedException(HttpStatus.UNPROCESSABLE_CONTENT, "Amount must be greater than zero");
         }
     }
     // Balance from the ledger = all CREDIT - all DEBIT

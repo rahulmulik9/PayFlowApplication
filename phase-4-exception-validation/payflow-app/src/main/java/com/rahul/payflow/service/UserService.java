@@ -9,6 +9,7 @@ import com.rahul.payflow.entity.Role;
 import com.rahul.payflow.entity.User;
 import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.exception.EmailAlreadyUsedException;
+import com.rahul.payflow.exception.RequestRefusedException;
 import com.rahul.payflow.exception.UserNotFoundException;
 import com.rahul.payflow.exception.WalletNotFoundException;
 import com.rahul.payflow.repository.UserRepository;
@@ -18,6 +19,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -94,7 +96,7 @@ public class UserService {
                 .orElseThrow(() -> new WalletNotFoundException("Wallet not found for user " + id));
 
         if (wallet.getBalance().signum() != 0) {
-            throw new IllegalStateException("Withdraw the balance before closing the account");
+            throw new RequestRefusedException(HttpStatus.CONFLICT, "Withdraw the balance before closing the account");
         }
         user.setActive(false);
     }

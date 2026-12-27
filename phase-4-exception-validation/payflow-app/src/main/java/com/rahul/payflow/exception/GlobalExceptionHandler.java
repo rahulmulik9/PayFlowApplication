@@ -2,7 +2,6 @@ package com.rahul.payflow.exception;
 
 import com.rahul.payflow.dto.ErrorResponse;
 import com.rahul.payflow.dto.FieldErrorResponse;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
@@ -18,7 +17,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
@@ -39,27 +37,6 @@ public class GlobalExceptionHandler {
                 .map(error -> new FieldErrorResponse(error.getField(), error.getDefaultMessage()))
                 .toList();
         return ErrorResponse.of("VALIDATION_FAILED", "Some fields are not correct", request.getRequestURI(), fieldErrors);
-    }
-
-    // 3. Small rules without their own exception: it does not exist
-    @ExceptionHandler(EntityNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND) // 404
-    public ErrorResponse handleNotFound(EntityNotFoundException ex, HttpServletRequest request) {
-        return ErrorResponse.of("REQUEST_REFUSED", ex.getMessage(), request.getRequestURI());
-    }
-
-    // 4. Small rules: the current state does not allow it (for example, payee already saved)
-    @ExceptionHandler(IllegalStateException.class)
-    @ResponseStatus(HttpStatus.CONFLICT) // 409
-    public ErrorResponse handleWrongState(IllegalStateException ex, HttpServletRequest request) {
-        return ErrorResponse.of("REQUEST_REFUSED", ex.getMessage(), request.getRequestURI());
-    }
-
-    // 5. Small rules: a value is wrong (for example, sending to yourself)
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT) // 422
-    public ErrorResponse handleWrongValue(IllegalArgumentException ex, HttpServletRequest request) {
-        return ErrorResponse.of("REQUEST_REFUSED", ex.getMessage(), request.getRequestURI());
     }
 
     // 6. @Version found that another request changed the wallet first

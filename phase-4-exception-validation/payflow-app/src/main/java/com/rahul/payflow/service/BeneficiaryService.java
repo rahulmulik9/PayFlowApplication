@@ -6,6 +6,7 @@ import com.rahul.payflow.entity.Beneficiary;
 import com.rahul.payflow.entity.User;
 import com.rahul.payflow.entity.Wallet;
 import com.rahul.payflow.exception.AccountClosedException;
+import com.rahul.payflow.exception.RequestRefusedException;
 import com.rahul.payflow.exception.UserNotFoundException;
 import com.rahul.payflow.exception.WalletNotFoundException;
 import com.rahul.payflow.repository.BeneficiaryRepository;
@@ -14,6 +15,7 @@ import com.rahul.payflow.repository.WalletRepository;
 import com.rahul.payflow.security.OwnershipChecker;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +37,7 @@ public class BeneficiaryService {
         User person = findUser(request.email().trim().toLowerCase(Locale.ROOT));
 
         if (person.getId().equals(me.getId())) {
-            throw new IllegalArgumentException("You cannot save yourself");
+            throw new RequestRefusedException(HttpStatus.UNPROCESSABLE_CONTENT, "You cannot save yourself");
         }
         if (!person.isActive()) {
             throw new AccountClosedException();
@@ -44,7 +46,7 @@ public class BeneficiaryService {
         Wallet wallet = walletRepository.findByUserId(person.getId())
                 .orElseThrow(() -> new WalletNotFoundException("Wallet not found"));
         if (beneficiaryRepository.existsByUserIdAndWalletId(me.getId(), wallet.getId())) {
-            throw new IllegalStateException("This person is already saved");
+            throw new RequestRefusedException(HttpStatus.CONFLICT, "This person is already saved");
         }
 
         Beneficiary beneficiary = beneficiaryRepository.save(Beneficiary.builder()
@@ -66,7 +68,7 @@ public class BeneficiaryService {
     @Transactional
     public void remove(Long id) {
         Beneficiary beneficiary = beneficiaryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Payee not found: " + id));
+                .orElseThrow(() -> new RequestRefusedException(HttpStatus.NOT_FOUND, "Payee not found: " + id));
         ownershipChecker.checkOwner(beneficiary.getUser()); // is it in my list?
         beneficiaryRepository.delete(beneficiary);
     }

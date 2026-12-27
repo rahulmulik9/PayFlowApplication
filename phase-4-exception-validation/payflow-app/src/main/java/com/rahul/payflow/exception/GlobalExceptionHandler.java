@@ -57,7 +57,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AuthenticationException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED) // 401
     public ErrorResponse handleLoginFailed(AuthenticationException ex, HttpServletRequest request) {
-        return ErrorResponse.of("UNAUTHORIZED", "Login failed. Check your details and try again.", request.getRequestURI());
+        return ErrorResponse.of("UNAUTHORIZED", "Please log in with correct details", request.getRequestURI());
     }
 
     // 9. OwnershipChecker refused: this belongs to another person

@@ -8,6 +8,9 @@ import com.rahul.payflow.dto.WalletResponse;
 import com.rahul.payflow.entity.Role;
 import com.rahul.payflow.entity.User;
 import com.rahul.payflow.entity.Wallet;
+import com.rahul.payflow.exception.EmailAlreadyUsedException;
+import com.rahul.payflow.exception.UserNotFoundException;
+import com.rahul.payflow.exception.WalletNotFoundException;
 import com.rahul.payflow.repository.UserRepository;
 import com.rahul.payflow.repository.WalletRepository;
 import com.rahul.payflow.security.OwnershipChecker;
@@ -36,7 +39,7 @@ public class UserService {
     public RegisterResponse register(RegisterRequest request) {
         String email = normalizeEmail(request.email());
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalStateException("Email is already registered");
+            throw new EmailAlreadyUsedException();
         }
 
         User user = userRepository.save(User.builder()
@@ -75,7 +78,7 @@ public class UserService {
         String email = normalizeEmail(request.email());
 
         if (!email.equals(user.getEmail()) && userRepository.existsByEmail(email)) {
-            throw new IllegalStateException("Email is already registered");
+            throw new EmailAlreadyUsedException();
         }
 
         user.setFullName(request.fullName());
@@ -88,7 +91,7 @@ public class UserService {
         User user = findUser(id);
         ownershipChecker.checkOwnerOrAdmin(user);   // new
         Wallet wallet = walletRepository.findByUserId(id)
-                .orElseThrow(() -> new EntityNotFoundException("Wallet not found for user " + id));
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found for user " + id));
 
         if (wallet.getBalance().signum() != 0) {
             throw new IllegalStateException("Withdraw the balance before closing the account");
@@ -98,7 +101,7 @@ public class UserService {
 
     private User findUser(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found: " + id));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + id));
     }
 
     private String normalizeEmail(String email) {

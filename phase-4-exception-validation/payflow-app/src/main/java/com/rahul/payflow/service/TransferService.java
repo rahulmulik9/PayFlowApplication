@@ -3,6 +3,10 @@ package com.rahul.payflow.service;
 import com.rahul.payflow.dto.TransactionResponse;
 import com.rahul.payflow.dto.TransferRequest;
 import com.rahul.payflow.entity.*;
+import com.rahul.payflow.exception.AccountClosedException;
+import com.rahul.payflow.exception.InsufficientBalanceException;
+import com.rahul.payflow.exception.UserNotFoundException;
+import com.rahul.payflow.exception.WalletNotFoundException;
 import com.rahul.payflow.repository.LedgerEntryRepository;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.UserRepository;
@@ -36,23 +40,23 @@ public class TransferService {
         checkAmount(amount);
 
         Wallet from = walletRepository.findById(request.fromWalletId())
-                .orElseThrow(() -> new EntityNotFoundException("Wallet not found: " + request.fromWalletId()));
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found: " + request.fromWalletId()));
         ownershipChecker.checkOwner(from);   // new
 
         String toEmail = request.toEmail().trim().toLowerCase(Locale.ROOT);
         User receiver = userRepository.findByEmail(toEmail)
-                .orElseThrow(() -> new EntityNotFoundException("Receiver not found"));
+                .orElseThrow(() -> new UserNotFoundException("Receiver not found"));
         Wallet to = walletRepository.findByUserId(receiver.getId())
-                .orElseThrow(() -> new EntityNotFoundException("Receiver wallet not found"));
+                .orElseThrow(() -> new WalletNotFoundException("Receiver wallet not found"));
 
         if (from.getId().equals(to.getId())) {
             throw new IllegalArgumentException("Cannot transfer to your own wallet");
         }
         if (!from.getUser().isActive() || !receiver.isActive()) {
-            throw new IllegalStateException("Account is closed");
+            throw new AccountClosedException();
         }
         if (from.getBalance().compareTo(amount) < 0) {
-            throw new IllegalStateException("Insufficient balance");
+            throw new InsufficientBalanceException();
         }
 
         from.setBalance(from.getBalance().subtract(amount));

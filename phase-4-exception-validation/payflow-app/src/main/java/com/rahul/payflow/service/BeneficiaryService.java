@@ -5,6 +5,9 @@ import com.rahul.payflow.dto.BeneficiaryResponse;
 import com.rahul.payflow.entity.Beneficiary;
 import com.rahul.payflow.entity.User;
 import com.rahul.payflow.entity.Wallet;
+import com.rahul.payflow.exception.AccountClosedException;
+import com.rahul.payflow.exception.UserNotFoundException;
+import com.rahul.payflow.exception.WalletNotFoundException;
 import com.rahul.payflow.repository.BeneficiaryRepository;
 import com.rahul.payflow.repository.UserRepository;
 import com.rahul.payflow.repository.WalletRepository;
@@ -35,11 +38,11 @@ public class BeneficiaryService {
             throw new IllegalArgumentException("You cannot save yourself");
         }
         if (!person.isActive()) {
-            throw new IllegalStateException("Account is closed");
+            throw new AccountClosedException();
         }
 
         Wallet wallet = walletRepository.findByUserId(person.getId())
-                .orElseThrow(() -> new EntityNotFoundException("Wallet not found"));
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found"));
         if (beneficiaryRepository.existsByUserIdAndWalletId(me.getId(), wallet.getId())) {
             throw new IllegalStateException("This person is already saved");
         }
@@ -63,13 +66,13 @@ public class BeneficiaryService {
     @Transactional
     public void remove(Long id) {
         Beneficiary beneficiary = beneficiaryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Payee not found: " + id));
+                .orElseThrow(() -> new UserNotFoundException("Payee not found: " + id));
         ownershipChecker.checkOwner(beneficiary.getUser()); // is it in my list?
         beneficiaryRepository.delete(beneficiary);
     }
 
     private User findUser(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 }

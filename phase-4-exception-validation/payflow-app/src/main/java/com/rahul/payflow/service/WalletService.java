@@ -6,6 +6,9 @@ import com.rahul.payflow.entity.Transaction;
 import com.rahul.payflow.entity.TransactionStatus;
 import com.rahul.payflow.entity.TransactionType;
 import com.rahul.payflow.entity.Wallet;
+import com.rahul.payflow.exception.AccountClosedException;
+import com.rahul.payflow.exception.InsufficientBalanceException;
+import com.rahul.payflow.exception.WalletNotFoundException;
 import com.rahul.payflow.repository.TransactionRepository;
 import com.rahul.payflow.repository.WalletRepository;
 import com.rahul.payflow.security.OwnershipChecker;
@@ -75,7 +78,7 @@ public class WalletService {
         Wallet wallet = findActiveWallet(walletId);
         ownershipChecker.checkOwner(wallet);
         if (wallet.getBalance().compareTo(amount) < 0) {
-            throw new IllegalStateException("Insufficient balance");
+            throw new InsufficientBalanceException();
         }
         wallet.setBalance(wallet.getBalance().subtract(amount));
 
@@ -114,13 +117,13 @@ public class WalletService {
 
     private Wallet findWallet(Long walletId) {
         return walletRepository.findById(walletId)
-                .orElseThrow(() -> new EntityNotFoundException("Wallet not found: " + walletId));
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found: " + walletId));
     }
 
     private Wallet findActiveWallet(Long walletId) {
         Wallet wallet = findWallet(walletId);
         if (!wallet.getUser().isActive()) {
-            throw new IllegalStateException("Account is closed");
+            throw new AccountClosedException();
         }
         return wallet;
     }

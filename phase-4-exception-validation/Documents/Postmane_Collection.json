@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PayFlow",
-    "description": "PayFlow up to Phase 4, Step 2 (own exceptions). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
+    "description": "PayFlow up to Phase 4, Step 3 (status codes). Run folder 0 first: it creates the users and saves the tokens. Then one folder per controller, in order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -588,15 +588,15 @@
           "response": []
         },
         {
-          "name": "Login with empty password (400)",
+          "name": "Login with empty password (422)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -1373,15 +1373,15 @@
           "response": []
         },
         {
-          "name": "Register with an email already used (400)",
+          "name": "Register with an email already used (409)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 409', function () {",
+                  "    pm.response.to.have.status(409);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -1432,15 +1432,15 @@
           "response": []
         },
         {
-          "name": "Register with a short password (400)",
+          "name": "Register with a short password (422)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -1820,15 +1820,15 @@
           "response": []
         },
         {
-          "name": "Rahul - withdraw too much (400)",
+          "name": "Rahul - withdraw too much (409)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 409', function () {",
+                  "    pm.response.to.have.status(409);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -1887,15 +1887,15 @@
           "response": []
         },
         {
-          "name": "Rahul - withdraw from a wallet that does not exist (400)",
+          "name": "Rahul - withdraw from a wallet that does not exist (404)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 404', function () {",
+                  "    pm.response.to.have.status(404);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -1954,15 +1954,15 @@
           "response": []
         },
         {
-          "name": "Rahul - deposit a negative amount (400)",
+          "name": "Rahul - deposit a negative amount (422)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -2257,15 +2257,15 @@
           "response": []
         },
         {
-          "name": "Rahul - from is after to (400)",
+          "name": "Rahul - from is after to (422)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3134,15 +3134,15 @@
           "response": []
         },
         {
-          "name": "Rahul - send more than he has (400)",
+          "name": "Rahul - send more than he has (409)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 409', function () {",
+                  "    pm.response.to.have.status(409);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3199,15 +3199,15 @@
           "response": []
         },
         {
-          "name": "Rahul - send to an unknown email (400)",
+          "name": "Rahul - send to an unknown email (404)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 404', function () {",
+                  "    pm.response.to.have.status(404);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3264,15 +3264,15 @@
           "response": []
         },
         {
-          "name": "Rahul - send to himself (400)",
+          "name": "Rahul - send to himself (422)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3329,15 +3329,15 @@
           "response": []
         },
         {
-          "name": "Rahul - send to Amit's closed account (400)",
+          "name": "Rahul - send to Amit's closed account (409)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 409', function () {",
+                  "    pm.response.to.have.status(409);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3590,15 +3590,15 @@
           "response": []
         },
         {
-          "name": "Rahul - save Priya again (400)",
+          "name": "Rahul - save Priya again (409)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 409', function () {",
+                  "    pm.response.to.have.status(409);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3655,15 +3655,15 @@
           "response": []
         },
         {
-          "name": "Rahul - save himself (400)",
+          "name": "Rahul - save himself (422)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3720,15 +3720,15 @@
           "response": []
         },
         {
-          "name": "Rahul - save Amit's closed account (400)",
+          "name": "Rahul - save Amit's closed account (409)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 409', function () {",
+                  "    pm.response.to.have.status(409);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
@@ -3785,15 +3785,15 @@
           "response": []
         },
         {
-          "name": "Rahul - save without a nickname (400)",
+          "name": "Rahul - save without a nickname (422)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test('Status is 422', function () {",
+                  "    pm.response.to.have.status(422);",
                   "});",
                   "pm.test('Error has code, message, timestamp and path', function () {",
                   "    const error = pm.response.json();",
